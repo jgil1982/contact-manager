@@ -1,2 +1,0 @@
-# contact-manager
-Contact Manager
