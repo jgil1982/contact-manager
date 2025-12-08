@@ -69,3 +69,14 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+.active-link {
+  font-weight: bold;
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.inactive-link {
+  color: #333;
+  text-decoration: none;
+}

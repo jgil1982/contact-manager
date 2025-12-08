@@ -1,83 +1,89 @@
 # Contact Manager
 
 ## Descripción
-**Contact Manager** es una aplicación web desarrollada con **React** y **Vite** que permite gestionar una lista de contactos de manera sencilla. Los usuarios pueden visualizar sus contactos, agregar nuevos registros y eliminar los que ya no necesiten.
+**Contact Manager** es una aplicación web desarrollada con **React**, **Vite** y **React Router** que permite gestionar y navegar entre una lista de contactos. Esta versión evolucionada incluye navegación entre múltiples páginas, detalles de contactos y manejo de rutas no encontradas (404).
 
-Este proyecto fue creado con fines educativos para demostrar el uso de componentes en React, el manejo de estado con `useState`, y la composición de interfaces de usuario.
+Este proyecto fue creado con fines educativos para demostrar el uso de enrutamiento en el lado del cliente (Client-Side Routing) con `react-router-dom`.
 
 ## Características Principales
-- **Visualización de Contactos:** Muestra una lista de tarjetas con la información de cada contacto (nombre, teléfono y si es favorito).
-- **Agregar Contacto:** Funcionalidad para añadir nuevos contactos a la lista (actualmente genera datos de prueba).
-- **Eliminar Contacto:** Permite borrar contactos individuales de la lista.
-- **Contador de Favoritos:** Muestra en tiempo real cuántos contactos están marcados como favoritos.
-- **Diseño Modular:** La interfaz está dividida en componentes reutilizables (`Header`, `ContactList`, `ContactCard`, `Footer`, `Copyright`).
+- **Navegación Multi-página:** Uso de `react-router-dom` para navegar entre Inicio, Acerca de y Detalles de Contacto sin recargar la página.
+- **Lista de Contactos (Home):** Visualización de todos los contactos disponibles con enlaces a sus detalles.
+- **Detalle de Contacto:** Página dinámica (`/contact/:id`) que muestra información específica de un contacto.
+- **Navegación entre Contactos:** Botones "Anterior" y "Siguiente" en la vista de detalle para navegar rápidamente entre registros.
+- **Página 404:** Manejo de rutas inexistentes con una cuenta regresiva automática que redirige al usuario a la página de inicio.
+- **Barra de Navegación:** Componente `Navbar` persistente con indicadores de ruta activa.
 
 ## Tecnologías Utilizadas
 - **React:** Biblioteca de JavaScript para construir interfaces de usuario.
-- **Vite:** Herramienta de construcción rápida para proyectos web modernos.
+- **React Router DOM:** Biblioteca estándar para el enrutamiento en aplicaciones React.
+- **Vite:** Herramienta de construcción rápida.
 - **JavaScript (ES6+):** Lógica del cliente.
-- **CSS:** Estilos en línea y hojas de estilo para el diseño.
+- **CSS:** Estilos para el diseño y feedback visual (enlaces activos).
 
 ## Estructura del Proyecto
 
-El proyecto sigue una estructura estándar de Vite + React:
+El proyecto sigue una estructura organizada por páginas y componentes:
 
 ```
 contact-manager/
-├── public/              # Archivos estáticos públicos
+├── public/
 ├── src/
-│   ├── components/      # Componentes reutilizables de React
-│   │   ├── ContactCard.jsx   # Tarjeta de información de un contacto
-│   │   ├── ContactList.jsx   # Lista que renderiza los contactos
-│   │   ├── Copyright.jsx     # Componente para el año de copyright
-│   │   ├── Footer.jsx        # Pie de página con información del desarrollador
-│   │   └── Header.jsx        # Encabezado de la aplicación
-│   ├── App.jsx          # Componente principal y lógica de estado
-│   ├── main.jsx         # Punto de entrada de la aplicación
-│   └── index.css        # Estilos globales
-├── index.html           # Archivo HTML principal
-├── package.json         # Dependencias y scripts del proyecto
-└── vite.config.js       # Configuración de Vite
+│   ├── components/          # Componentes reutilizables
+│   │   ├── Navbar.jsx       # Barra de navegación principal
+│   │   ├── ContactCard.jsx  # (Componente de tarjeta - uso interno)
+│   │   ├── Copyright.jsx    # Componente de pie de página
+│   │   ├── Footer.jsx       # Pie de página global
+│   │   └── Header.jsx       # Encabezado (si aplica)
+│   ├── pages/               # Componentes que actúan como páginas completas
+│   │   ├── HomePage.jsx          # Página de inicio (Lista de contactos)
+│   │   ├── ContactDetailPage.jsx # Página de detalle individual
+│   │   ├── AboutPage.jsx         # Página de información "Acerca de"
+│   │   └── NotFoundPage.jsx      # Página de error 404
+│   ├── App.jsx              # Configuración de rutas principales
+│   ├── main.jsx             # Punto de entrada con BrowserRouter
+│   └── index.css            # Estilos globales
+├── index.html
+├── package.json
+└── vite.config.js
 ```
 
 ## Instalación y Uso
 
-Sigue estos pasos para ejecutar el proyecto en tu máquina local:
-
-1.  **Clonar el repositorio (o descargar los archivos):**
-    Asegúrate de tener los archivos del proyecto en tu equipo.
-
-2.  **Instalar dependencias:**
-    Abre una terminal en la carpeta raíz del proyecto y ejecuta:
+1.  **Instalar dependencias:**
     ```bash
     npm install
     ```
 
-3.  **Ejecutar el servidor de desarrollo:**
-    Inicia la aplicación con el siguiente comando:
+2.  **Ejecutar el servidor de desarrollo:**
     ```bash
     npm run dev
     ```
 
-4.  **Abrir en el navegador:**
-    La terminal mostrará una URL (generalmente `http://localhost:5173/`). Abre esa dirección en tu navegador web para ver la aplicación.
+3.  **Abrir en el navegador:**
+    Visita la URL mostrada en la terminal (ej. `http://localhost:5173` o `http://localhost:5175`).
 
-## Componentes Detallados
+## Descripción de Rutas
 
-### `App.jsx`
-Es el componente raíz que gestiona el estado global de la lista de contactos (`contacts`). Contiene las funciones `handleAddContact` para agregar nuevos elementos y `handleDeleteContact` para eliminarlos.
+| Ruta | Componente | Descripción |
+| :--- | :--- | :--- |
+| `/` | `HomePage` | Muestra la lista de contactos. |
+| `/about` | `AboutPage` | Información sobre la aplicación. |
+| `/contact/:id` | `ContactDetailPage` | Muestra los detalles del contacto con el ID especificado. |
+| `*` | `NotFoundPage` | Captura cualquier ruta no definida y muestra un error 404. |
 
-### `ContactList.jsx`
-Recibe la lista de contactos como `prop` y se encarga de iterar sobre ella para renderizar un componente `ContactCard` por cada contacto. También incluye el botón de eliminar.
+## Detalles de Implementación
 
-### `ContactCard.jsx`
-Componente de presentación que muestra los detalles de un contacto específico: nombre, teléfono y estado de favorito.
+### Enrutamiento (`App.jsx` y `main.jsx`)
+La aplicación está envuelta en un `BrowserRouter` en `main.jsx`. En `App.jsx`, se definen las `Routes` que renderizan diferentes componentes según la URL actual.
 
-### `Header.jsx`
-Muestra el título de la aplicación y un subtítulo descriptivo con estilos personalizados.
+### Navegación (`Navbar.jsx`)
+Utiliza el componente `NavLink` de React Router para proporcionar feedback visual (clase `.active-link`) cuando el usuario se encuentra en una ruta específica.
 
-### `Footer.jsx` y `Copyright.jsx`
-Muestran la información del desarrollador y el año actual de forma dinámica en el pie de página.
+### Página de Detalle (`ContactDetailPage.jsx`)
+Utiliza el hook `useParams` para obtener el ID del contacto de la URL y busca la información correspondiente. También implementa navegación programática con `useNavigate` para los botones de "Anterior" y "Siguiente".
+
+### Manejo de Errores (`NotFoundPage.jsx`)
+Utiliza `useEffect` y `setInterval` para crear una cuenta regresiva visual, y `setTimeout` junto con `useNavigate` para redirigir automáticamente al usuario al inicio después de 5 segundos.
 
 ## Autor
 Desarrollado por **Jorge Gil**.
