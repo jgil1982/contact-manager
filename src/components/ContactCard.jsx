@@ -1,24 +1,18 @@
-export default function ContactCard() {
-
-    const cardStyle = {
-        border: "2px solid #ccc",
-        borderRadius: "10px",
-        padding: "15px",
-        marginBottom: "15px",
-        width: "250px",
-        backgroundColor: "#f9f9f9"
-    };
-
-    const nameStyle = {
-        color: "#2c3e50",
-        marginBottom: "8px"
-    };
-
+export default function ContactCard({ name, phone, isFavorite }) {
     return (
-        <div style={cardStyle}>
-            <h3 style={nameStyle}>Jorge Gil</h3>
-            <p>📱 Teléfono: +52 555-9876</p>
-            <p>✉️ Email: jorgegil@email.com</p>
+        <div
+            style={{
+                backgroundColor: "white",
+                padding: "1rem",
+                borderRadius: "10px",
+                boxShadow: "0 2px 5px rgba(0,0,0,0.15)",
+                marginBottom: "1rem"
+            }}
+        >
+            <h3>{name}</h3>
+            <p>Teléfono: {phone}</p>
+            <p>Favorito: {isFavorite ? "Sí" : "No"}</p>
         </div>
     );
 }
+
