@@ -1,27 +1,18 @@
-import { useNavigate } from "react-router-dom";
-
-export default function ContactCard({ contact }) {
-    const navigate = useNavigate();
-
-    function handleClick() {
-        navigate(`/contact/${contact.id}`);
-    }
-
+export default function ContactCard({ name, phone }) {
     return (
         <div
-            onClick={handleClick}
             style={{
                 border: "1px solid #ddd",
                 padding: "15px",
                 margin: "10px 0",
-                borderRadius: "8px",
-                cursor: "pointer"
+                borderRadius: "8px"
             }}
         >
-            <h3>{contact.name}</h3>
-            <p>{contact.phone}</p>
+            <h3 style={{ color: '#000' }}>{name}</h3>
+            <p style={{ color: '#333' }}>{phone}</p>
         </div>
     );
 }
+
 
 
