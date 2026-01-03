@@ -1,173 +1,126 @@
 import { useState, useEffect } from 'react';
-import ContactCard from './ContactCard';
-import { contactService } from '../services/contactService';
+import { fetchContacts, getErrorMessage } from '../services/contactService';
 
-export default function ContactList({ contacts = [], onDeleteContact }) {
+export default function ContactList({ onContactSelect }) {
+  const [contacts, setContacts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); // true al inicio porque cargamos automáticamente
+  const [error, setError] = useState(null);
 
-    // 🔹 Estados internos
-    const [localContacts, setLocalContacts] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
+  // Carga automática al montar el componente
+  useEffect(() => {
+    loadContacts();
+  }, []); // Array vacío = solo se ejecuta al montar
 
-    // 🔹 Sincroniza props iniciales (evita bugs)
-    useEffect(() => {
-        if (Array.isArray(contacts)) {
-            setLocalContacts(contacts);
-        }
-    }, [contacts]);
+  async function loadContacts() {
+    setIsLoading(true);
+    setError(null);
 
-    // 🔹 Fetch usando Service Layer
-    async function fetchContactsDirectly() {
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            // Usar service en lugar de fetch directo
-            const contacts = await contactService.fetchContacts();
-            setLocalContacts(contacts);
-
-        } catch (err) {
-            setError(err.message);
-            setLocalContacts([]);
-        } finally {
-            setIsLoading(false);
-        }
+    try {
+      const data = await fetchContacts();
+      setContacts(data);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setIsLoading(false);
     }
+  }
 
-    // 🔹 Manejar eliminación local
-    function handleDeleteContact(id) {
-        setLocalContacts(prevContacts =>
-            prevContacts.filter(contact => contact.id !== id)
-        );
-        // Mantener compatibilidad con prop si existe
-        if (onDeleteContact) {
-            onDeleteContact(id);
-        }
-    }
+  return (
+    <div>
+      {/* Header con título y botón */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h3>📞 Agenda de Contactos</h3>
+        <button onClick={loadContacts} disabled={isLoading}>
+          {isLoading ? '⏳ Cargando...' : '🔄 Actualizar'}
+        </button>
+      </div>
 
-    // 🔹 Mostrar estadísticas del service
-    function handleShowStats() {
-        const stats = contactService.getStats();
-        alert(
-            `📊 Estadísticas del Service Layer\n\n` +
-            `Requests realizados: ${stats.requestCount}\n` +
-            `API URL: ${stats.apiUrl}`
-        );
-    }
-
-
-    // 🔹 Loading
-    if (isLoading) {
-        return (
-            <div style={{ textAlign: 'center', padding: '20px' }}>
-                <p>⏳ Cargando contactos desde API...</p>
-            </div>
-        );
-    }
-
-    // 🔹 Error
-    if (error) {
-        return (
-            <div style={{ textAlign: 'center', padding: '20px' }}>
-                <p style={{ color: '#ff6b6b' }}>❌ Error: {error}</p>
-                <button onClick={fetchContactsDirectly}>
-                    🔄 Reintentar
-                </button>
-            </div>
-        );
-    }
-
-    // 🔹 Sin contactos
-    if (localContacts.length === 0) {
-        return (
-            <div style={{ textAlign: 'center', padding: '20px' }}>
-                <p>No hay contactos cargados.</p>
-                <button
-                    onClick={fetchContactsDirectly}
-                    style={{
-                        backgroundColor: '#4CAF50',
-                        color: 'white',
-                        padding: '10px 20px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        marginRight: '10px'
-                    }}
-                >
-                    📡 Cargar Contactos
-                </button>
-                <button
-                    onClick={handleShowStats}
-                    style={{
-                        backgroundColor: '#2196F3',
-                        color: 'white',
-                        padding: '10px 20px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                    }}
-                >
-                    📊 Ver Estadísticas
-                </button>
-            </div>
-        );
-    }
-
-    // 🔹 Lista normal
-    return (
-        <div>
-            {localContacts.map(contact => (
-                <div
-                    key={contact.id}
-                    style={{
-                        border: "1px solid #ddd",
-                        padding: "10px",
-                        marginBottom: "10px",
-                        borderRadius: "6px"
-                    }}
-                >
-                    <ContactCard
-                        name={contact.name}
-                        phone={contact.phone}
-                    />
-
-
-                    <button
-                        onClick={() => handleDeleteContact(contact.id)}
-                        style={{
-                            backgroundColor: "red",
-                            color: "white",
-                            padding: "6px 10px",
-                            border: "none",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            marginTop: "8px"
-                        }}
-                    >
-                        Eliminar
-                    </button>
-                </div>
-            ))}
-
-            {/* Botón de estadísticas al final de la lista */}
-            <div style={{ textAlign: 'center', marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #ddd' }}>
-                <button
-                    onClick={handleShowStats}
-                    style={{
-                        backgroundColor: '#2196F3',
-                        color: 'white',
-                        padding: '10px 20px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                    }}
-                >
-                    📊 Ver Estadísticas
-                </button>
-            </div>
+      {/* Estado: Cargando */}
+      {isLoading && (
+        <div style={{
+          textAlign: 'center',
+          padding: '40px 20px',
+          color: '#666'
+        }}>
+          <div style={{ fontSize: '32px', marginBottom: '10px' }}>⏳</div>
+          <p>Cargando contactos...</p>
         </div>
-    );
+      )}
+
+      {/* Estado: Error */}
+      {error && !isLoading && (
+        <div style={{
+          backgroundColor: '#f8d7da',
+          color: '#721c24',
+          padding: '15px',
+          borderRadius: '8px',
+          marginBottom: '15px',
+          border: '1px solid #f5c6cb'
+        }}>
+          <strong>❌ Error:</strong> {error}
+          <button
+            onClick={loadContacts}
+            style={{
+              marginLeft: '15px',
+              padding: '5px 10px',
+              cursor: 'pointer'
+            }}
+          >
+            🔄 Reintentar
+          </button>
+        </div>
+      )}
+
+      {/* Estado: Lista vacía (sin error) */}
+      {!isLoading && !error && contacts.length === 0 && (
+        <div style={{
+          textAlign: 'center',
+          padding: '40px 20px',
+          color: '#666',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '8px'
+        }}>
+          <div style={{ fontSize: '48px', marginBottom: '10px' }}>📭</div>
+          <p>No hay contactos todavía.</p>
+          <p style={{ fontSize: '14px' }}>Los contactos que agregues aparecerán aquí.</p>
+        </div>
+      )}
+
+      {/* Estado: Lista con datos */}
+      {!isLoading && !error && contacts.length > 0 && (
+        <>
+          <p style={{ color: '#666', marginBottom: '15px' }}>
+            {contacts.length} contacto{contacts.length !== 1 ? 's' : ''} encontrado{contacts.length !== 1 ? 's' : ''}
+          </p>
+          {contacts.map(contact => (
+            <div
+              key={contact.id}
+              onClick={() => onContactSelect?.(contact)}
+              style={{
+                border: '1px solid #ddd',
+                padding: '12px',
+                margin: '8px 0',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s'
+              }}
+            >
+              <h4 style={{ margin: '0 0 8px 0' }}>
+                👤 {contact.fullname}
+              </h4>
+              <p style={{ margin: '4px 0', color: '#666' }}>📞 {contact.phonenumber}</p>
+              {contact.email && (
+                <p style={{ margin: '4px 0', color: '#666' }}>✉️ {contact.email}</p>
+              )}
+              {contact.type && (
+                <span style={{ fontSize: '12px', backgroundColor: '#e9ecef', padding: '2px 8px', borderRadius: '12px' }}>
+                  {contact.type}
+                </span>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
 }
-
-
-
