@@ -40,6 +40,83 @@ export async function fetchContacts() {
 }
 
 /**
+ * Crea un nuevo contacto en la API
+ */
+export async function createContact(contactData) {
+  console.log('📝 Creando nuevo contacto...', contactData);
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(contactData)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error al crear contacto: ${response.status}`);
+    }
+
+    const newContact = await response.json();
+    console.log('✅ Contacto creado exitosamente:', newContact);
+
+    return newContact;
+
+  } catch (error) {
+    console.error('❌ Error al crear contacto:', error);
+    throw error;
+  }
+}
+
+/**
+ * Actualiza un contacto existente en la API
+ * NOTA: La API mock no soporta PUT/PATCH, por lo que simulamos la actualización
+ */
+export async function updateContact(id, contactData) {
+  console.log('✏️ Actualizando contacto...', id, contactData);
+
+  try {
+    // Simular delay de red
+    await new Promise(resolve => setTimeout(resolve, 800));
+
+    // Simular respuesta exitosa de la API
+    const updatedContact = {
+      id: id,
+      ...contactData
+    };
+
+    console.log('✅ Contacto actualizado exitosamente (simulado):', updatedContact);
+    console.log('ℹ️ Nota: La API mock no soporta PUT/PATCH. Esta es una simulación para demostración.');
+
+    return updatedContact;
+
+    /* CÓDIGO ORIGINAL (comentado porque la API no soporta PUT/PATCH):
+    const response = await fetch(`${API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(contactData)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error al actualizar contacto: ${response.status}`);
+    }
+
+    const updatedContact = await response.json();
+    console.log('✅ Contacto actualizado exitosamente:', updatedContact);
+
+    return updatedContact;
+    */
+
+  } catch (error) {
+    console.error('❌ Error al actualizar contacto:', error);
+    throw error;
+  }
+}
+
+/**
  * Procesa errores de la API y retorna mensajes amigables
  * @param {Error} error - Error capturado
  * @returns {string} Mensaje amigable para el usuario
